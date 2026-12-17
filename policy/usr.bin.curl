@@ -1,0 +1,30 @@
+#include <tunables/global>
+
+/usr/bin/curl {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/openssl>
+
+  deny capability,
+
+  # client: needs DNS (UDP) and outbound TCP, v4 and v6
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  deny network raw,
+  network unix stream,   # NSS / resolver (nscd, systemd-resolved) uses AF_UNIX
+
+  /usr/bin/curl mr,
+  /usr/local/lib/** mr,
+  /usr/local/ssl/** r,
+  /dev/pts/* rw,
+
+  # may only write downloads to /tmp, never home or system files
+  owner /tmp/** rw,
+  deny /home/** rwklmx,
+  deny /root/** rwklmx,
+  deny /etc/shadow rwklmx,
+  deny /etc/passwd wklmx,
+}

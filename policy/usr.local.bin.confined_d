@@ -1,0 +1,25 @@
+# Named profile, entered via changeprofile AFTER privdrop + seccomp.
+# Not attached to a path on purpose: attaching at exec would apply
+# "deny capability" before setuid/setgid and break the privilege drop.
+profile confined_d {
+  deny capability,
+
+  # TCP only (accept/read/write on the already-bound listener)
+  network inet stream,
+  deny network raw,
+  deny network inet dgram,
+  deny network unix,
+
+  deny /etc/shadow rwklmx,
+  deny /etc/passwd wklmx,
+  deny /home/** rwklmx,
+  deny /root/** rwklmx,
+
+  # no ix/px/ux/cx rules => execution of any file is denied
+
+  # stderr logging + label verification fd
+  /dev/pts/* rw,
+  /dev/null rw,
+  /proc/*/attr/{,apparmor/}current rw,
+  signal receive,
+}
